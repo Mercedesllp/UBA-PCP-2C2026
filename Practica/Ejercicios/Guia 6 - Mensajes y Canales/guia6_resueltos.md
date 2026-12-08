@@ -306,3 +306,29 @@ func servidor(chRecibir chan any, chEnviar chan (chan any)){
   }
 }
 ```
+
+## Semaforos en Go
+
+``` Go
+type Semaphore = chan int
+
+// Asumo que maxConcurrent > initialPermits
+func NewSemaphore (maxConcurrent int, initialPermits int) Semaphore{
+  Semaphore sem = create(chan int, maxConcurrent)
+  for(int i; i < initialPermits; i++){
+    send(sem, 1)
+  }
+  return sem
+}
+
+func (s Semaphore) Acquire(){
+  recieve(s)
+}
+
+func (s Semaphore) Release(){
+  select{
+    case send(s, 1): // Si no puede hacer esto va al caso default y lo saltea
+    default:
+  }
+}
+```

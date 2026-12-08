@@ -145,3 +145,32 @@ programa3 = do
     [ generador  j "G1" 10, generador  j "G2" 10
     , consumidor j "C1" 5,  consumidor j "C2" 5 ]
   mapM_ wait hilos
+
+-- Ejercicio 5
+
+data Barra = Barra {grandes :: TVar Int, chicas :: TVar Int}
+
+initBarra :: IO Barra
+initBarra = do
+  g <- newTVarIO 0
+  c <- newTVarIO 0
+  return Barra{grandes = g, chicas = c}
+
+maestroPizzero :: Barra -> STM ()
+maestroPizzero barra = do
+  let num = randomRIO(0, 1 :: Int)
+  case num of
+    0 -> modifyTVar (grandes barra) (+1)
+    1 -> modifyTVar (chicas barra) (+1)
+
+cliente :: Barra -> STM ()
+cliente barra = orElse (comerGrande barra) (comerChicas barra)
+                  where 
+                    comerGrande b = do
+                      g <- readTVar (grandes b)
+                      check (g > 0)
+                      modifyTVar (grandes b) (-1)
+                    comerChicas b = do
+                      c <- readTVar (chicas b)
+                      check (c > 1)
+                      modifyTVar (chicas b) (-2)
